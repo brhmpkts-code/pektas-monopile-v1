@@ -5,6 +5,7 @@ import pandas as pd
 import streamlit as st
 import matplotlib.patches as patches
 import matplotlib.pyplot as plt
+from monopile_v1_pipeline import build_features, inv_signed_log1p
 
 
 def draw_monopile_schematic(
@@ -22,7 +23,7 @@ def draw_monopile_schematic(
     total_h = max(float(df_plot["H_m"].sum()), float(L), 1.0)
     stickup = max(0.18 * float(L), 6.0)
 
-    fig, ax = plt.subplots(figsize=(8.2, 6.4), dpi=150)
+    fig, ax = plt.subplots(figsize=(8.2, 4.4), dpi=150)
 
     color_map = {"clay": "#C8A98B", "sand": "#E7D59B"}
     z_top = 0.0
@@ -148,7 +149,6 @@ def draw_monopile_schematic(
     plt.tight_layout()
     return fig
 
-from monopile_v1_pipeline import build_features, inv_signed_log1p
 
 st.set_page_config(page_title="Monopil v1 Öntasarım", layout="wide")
 st.title("6 Tabakalı Monopil — Yapay Zekâ Destekli v1 Öntasarım")
@@ -228,24 +228,11 @@ if run_btn:
         "v1 Notu: Kesit momentleri (M_head_section, M_max_section, M_z01L..M_z09L) ve sabit kapasite sütunları "
         "(FS_shaft, Q_shaft) ham Output kalibrasyonu tamamlanana kadar v2'ye bırakılmıştır."
     )
-   
+
     st.subheader("Monopil Kesit ve Yük Şeması")
     z_mmax_val = preds["Z_Mmax (m)"][0] if "Z_Mmax (m)" in preds else None
-    soil_for_plot = None
-    for _cand in ("edited_df", "soil_df", "df_soil", "df_layers", "zemin_df"):
-        if _cand in locals() and isinstance(locals()[_cand], pd.DataFrame):
-            soil_for_plot = locals()[_cand]
-            break
-    if soil_for_plot is None:
-        soil_for_plot = pd.DataFrame(
-            {
-                "Layer": [f"L{i+1}" for i in range(6)],
-                "Type": ["clay"] * 6,
-                "H_m": [float(L) / 6.0] * 6,
-            }
-        )
     fig = draw_monopile_schematic(
-        soil_df=soil_for_plot,
+        soil_df=layers_df,
         D=D,
         L=L,
         t=t,
@@ -254,10 +241,7 @@ if run_btn:
         My=My,
         z_mmax=z_mmax_val,
     )
-    st.pyplot(fig, use_container_width=True)
+    _, col_plot, _ = st.columns([1, 3, 1])
+    with col_plot:
+        st.pyplot(fig, use_container_width=True)
     plt.close(fig)
-    
-
-    
-
-	
