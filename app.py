@@ -179,6 +179,12 @@ default_layers = pd.DataFrame([
     for k in range(1, 7)
 ])
 layers_df = st.data_editor(default_layers, num_rows="fixed", use_container_width=True)
+total_soil_h = float(pd.to_numeric(layers_df["H_m"], errors="coerce").fillna(0.0).sum())
+if L > total_soil_h + 1e-6:
+    st.warning(
+        f"Zemin Profili Uyarısı: Kazık boyu (L = {L:.2f} m), tanımlı 6 tabakanın toplam kalınlığından "
+        f"({total_soil_h:.2f} m) {L - total_soil_h:.2f} m daha uzun. Alt {L - total_soil_h:.2f} m için zemin verisi eksik."
+    )
 
 if run_btn:
     case_row = {
