@@ -1,0 +1,5 @@
+target,transform,r2_mean,rmse_mean,mae_mean,medae_mean,clean_rows,flagged_rows
+Ux_head_norm (y/D),signed_log1p,0.6039,0.010135,0.003055,0.000451,993,7
+Theta_head (deg),signed_log1p,0.729,0.174153,0.051288,0.009682,993,7
+Uz_head_total (m),signed_log1p,0.6307,0.007571,0.00305,0.001225,993,7
+Z_Mmax (m),raw,0.8333,1.348756,1.017441,0.836432,993,7
